@@ -2,7 +2,7 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useRef, useState } from "react";
-import { RotateCcw, Square } from "lucide-react";
+import { Check, RotateCcw, Square } from "lucide-react";
 import { toast } from "sonner";
 import { Screen } from "@/components/voicecare/AppShell";
 import { supabase } from "@/integrations/supabase/client";
@@ -30,6 +30,7 @@ function TappingPage() {
   const [taps, setTaps] = useState(0);
   const [next, setNext] = useState<"left" | "right">("left");
   const [saving, setSaving] = useState(false);
+  const [review, setReview] = useState<null | { tap_count: number; mean_interval_ms: number; rhythm_consistency: number; accuracy_pct: number }>(null);
   const times = useRef<number[]>([]);
   const total = useRef(0);
   const startAt = useRef(0);
@@ -49,7 +50,7 @@ function TappingPage() {
   }, [running]);
 
   function tap(side: "left" | "right") {
-    if (saving || elapsed >= DURATION) return;
+    if (saving || review || elapsed >= DURATION) return;
     if (!running) { startAt.current = performance.now(); setRunning(true); }
     total.current += 1;
     if (side !== next) return;
@@ -59,7 +60,7 @@ function TappingPage() {
   }
 
   function reset() {
-    setRunning(false); setElapsed(0); setTaps(0); setNext("left");
+    setRunning(false); setReview(null); setElapsed(0); setTaps(0); setNext("left");
     times.current = []; total.current = 0;
   }
 
@@ -67,18 +68,22 @@ function TappingPage() {
     setRunning(false);
     const ts = times.current;
     if (ts.length < 4) { toast.error("Too few taps. Retry."); reset(); return; }
-    setSaving(true);
     const iv = ts.slice(1).map((t, i) => t - (ts[i] ?? t));
     const m = iv.reduce((a, b) => a + b, 0) / iv.length;
     const sd = Math.sqrt(iv.reduce((a, b) => a + (b - m) ** 2, 0) / iv.length);
-    const { data: u } = await supabase.auth.getUser();
-    const { error } = await supabase.from("tap_sessions").insert({
-      user_id: u.user?.id ?? "",
+    setReview({
       tap_count: ts.length,
       mean_interval_ms: m,
       rhythm_consistency: Math.max(0, Math.min(100, 100 - (sd / m) * 100)),
       accuracy_pct: (ts.length / Math.max(1, total.current)) * 100,
     });
+  }
+
+  async function save() {
+    if (!review) return;
+    setSaving(true);
+    const { data: u } = await supabase.auth.getUser();
+    const { error } = await supabase.from("tap_sessions").insert({ user_id: u.user?.id ?? "", ...review });
     if (error) { toast.error("Save failed. Retry."); setSaving(false); return; }
     await recompute().catch(() => undefined);
     await qc.invalidateQueries({ queryKey: ["sessions"] });
@@ -113,14 +118,18 @@ function TappingPage() {
           <p className="mt-2 text-base text-muted-foreground">One finger. Left, right, repeat.</p>
         </div>
         <div className="mt-8 text-center" aria-live="polite">
-          <p className="flex items-center justify-center gap-2 text-base font-semibold text-primary"><span className="h-2.5 w-2.5 rounded-full bg-primary" />{running ? "Tapping" : saving ? "Saving…" : "Tap Left to start"}</p>
+          <p className="flex items-center justify-center gap-2 text-base font-semibold text-primary"><span className="h-2.5 w-2.5 rounded-full bg-primary" />{running ? "Tapping" : saving ? "Saving…" : review ? `Done: ${review.tap_count} taps · ${Math.round(review.accuracy_pct)}% accurate. Save or retry.` : "Tap Left to start"}</p>
           <p className="mt-2 text-5xl font-semibold tabular-nums">00:{String(remaining).padStart(2, "0")} <span className="text-base font-normal text-muted-foreground">left</span></p>
         </div>
         <div className="mt-4 h-1.5 rounded-full bg-accent"><div className="h-full rounded-full bg-primary" style={{ width: `${(elapsed / DURATION) * 100}%` }} /></div>
         <div className="mt-3 flex justify-between text-sm text-muted-foreground"><span>{Math.floor(elapsed)}/{DURATION}s</span><span>{taps} taps</span></div>
         <div className="mt-10 flex justify-between">{target("left")}{target("right")}</div>
         <div className="mt-auto flex flex-col gap-4 pt-8">
+          {review ? (
+          <button onClick={() => void save()} disabled={saving} className="flex h-14 items-center justify-center gap-2 rounded-2xl bg-primary text-lg font-semibold text-primary-foreground disabled:opacity-50"><Check className="h-5 w-5" aria-hidden />Save taps</button>
+          ) : (
           <button onClick={() => void finish()} disabled={!running || saving} className="flex h-14 items-center justify-center gap-2 rounded-2xl bg-primary text-lg font-semibold text-primary-foreground disabled:opacity-50"><Square className="h-5 w-5 fill-current" aria-hidden />Stop tapping</button>
+          )}
           <button onClick={reset} disabled={saving} className="flex h-14 items-center justify-center gap-2 rounded-2xl border border-input text-lg font-semibold text-primary"><RotateCcw className="h-5 w-5" aria-hidden />Retry</button>
         </div>
       </div>

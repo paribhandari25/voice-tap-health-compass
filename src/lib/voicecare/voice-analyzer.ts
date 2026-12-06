@@ -33,9 +33,19 @@ export class VoiceRecorder {
   private frames: { rms: number; pitch: number | null }[] = [];
   private started = 0;
   level = 0;
+  private mr: MediaRecorder | null = null;
+  private chunks: Blob[] = [];
+  /** Resolves after stop() with the in-memory recording for playback only (never uploaded). */
+  audio: Promise<Blob | null> = Promise.resolve(null);
 
   async start() {
     this.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: false, autoGainControl: false } });
+    try {
+      this.mr = new MediaRecorder(this.stream);
+      this.chunks = [];
+      this.mr.ondataavailable = (e) => { if (e.data.size) this.chunks.push(e.data); };
+      this.mr.start();
+    } catch { this.mr = null; }
     this.ctx = new AudioContext();
     const src = this.ctx.createMediaStreamSource(this.stream);
     this.analyser = this.ctx.createAnalyser();
@@ -57,6 +67,12 @@ export class VoiceRecorder {
 
   stop(wordCount: number): VoiceFeatures {
     if (this.timer) clearInterval(this.timer);
+    const mr = this.mr;
+    this.audio = new Promise((res) => {
+      if (!mr || mr.state === "inactive") return res(null);
+      mr.onstop = () => res(this.chunks.length ? new Blob(this.chunks, { type: mr.mimeType }) : null);
+      mr.stop();
+    });
     this.stream?.getTracks().forEach((t) => t.stop());
     void this.ctx?.close();
     const duration = (performance.now() - this.started) / 1000;
@@ -83,6 +99,7 @@ export class VoiceRecorder {
 
   cancel() {
     if (this.timer) clearInterval(this.timer);
+    if (this.mr && this.mr.state !== "inactive") this.mr.stop();
     this.stream?.getTracks().forEach((t) => t.stop());
     void this.ctx?.close();
   }
