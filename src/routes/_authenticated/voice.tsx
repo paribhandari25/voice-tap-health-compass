@@ -12,7 +12,7 @@ import { recomputeScore } from "@/lib/voicecare/score.functions";
 export const Route = createFileRoute("/_authenticated/voice")({
   head: () => ({
     meta: [
-      { title: "Read aloud — VoiceCare" },
+      { title: "Say aah — VoiceCare" },
       { name: "description", content: "Record your daily voice sample." },
       { property: "og:title", content: "Read aloud — VoiceCare" },
       { property: "og:description", content: "Record your daily voice sample." },
@@ -23,9 +23,7 @@ export const Route = createFileRoute("/_authenticated/voice")({
   component: VoicePage,
 });
 
-const PASSAGE = "When the sunlight strikes raindrops in the air, they act as a prism and form a rainbow.";
-const WORDS = PASSAGE.split(/\s+/).length;
-const MAX_SEC = 20;
+const MAX_SEC = 10;
 
 function VoicePage() {
   const [state, setState] = useState<"idle" | "recording" | "saving">("idle");
@@ -59,7 +57,7 @@ function VoicePage() {
       setElapsed(0);
       setState("recording");
     } catch {
-      toast.error("We couldn't use your microphone. Please allow microphone access and try again.");
+      toast.error("Allow microphone access, then retry.");
     }
   }
 
@@ -68,15 +66,15 @@ function VoicePage() {
     if (!r) return;
     rec.current = null;
     setState("saving");
-    const f = r.stop(WORDS);
+    const f = { ...r.stop(0), speaking_pace: null };
     if (f.duration_sec < 3 || f.pitch_hz === null) {
-      toast.error("We didn't hear enough speech. Please try again, a little closer to the phone.");
+      toast.error("Too short. Hold “aah” longer, closer to the phone.");
       setState("idle");
       return;
     }
     const { data: u } = await supabase.auth.getUser();
     const { error } = await supabase.from("voice_sessions").insert({ user_id: u.user?.id ?? "", ...f });
-    if (error) { toast.error("Saving failed. Please try again."); setState("idle"); return; }
+    if (error) { toast.error("Save failed. Retry."); setState("idle"); return; }
     await recompute().catch(() => undefined);
     await qc.invalidateQueries({ queryKey: ["sessions"] });
     navigate({ to: "/done" });
@@ -98,14 +96,14 @@ function VoicePage() {
           <Link to="/home" className="text-lg text-primary">Cancel</Link>
         </div>
         <div className="mt-16 text-center">
-          <h1 className="text-[28px] font-semibold tracking-tight">Read aloud</h1>
-          <p className="mt-2 text-base text-muted-foreground">Speak naturally at your own pace.</p>
+          <h1 className="text-[28px] font-semibold tracking-tight">Say “aah”</h1>
+          <p className="mt-2 text-base text-muted-foreground">One steady breath.</p>
         </div>
-        <div className="mt-12 rounded-3xl bg-muted px-6 py-8 text-center font-serif text-2xl leading-relaxed">“{PASSAGE}”</div>
+        <div className="mt-12 rounded-3xl bg-muted px-6 py-8 text-center font-serif text-2xl leading-relaxed">Say “aah” for up to {MAX_SEC} seconds</div>
         <div className="mt-12 flex flex-col items-center gap-4" aria-live="polite">
           {state === "recording" && <p className="flex items-center gap-2 text-base font-semibold text-destructive"><span className="h-3 w-3 rounded-full bg-destructive" />Recording · {mm}</p>}
-          {state === "saving" && <p className="text-base text-muted-foreground">Saving your sample…</p>}
-          {state === "idle" && <p className="text-base text-muted-foreground">Tap start, then read the sentence above.</p>}
+          {state === "saving" && <p className="text-base text-muted-foreground">Saving…</p>}
+          {state === "idle" && <p className="text-base text-muted-foreground">Tap Start, then say “aah”.</p>}
           <div className="flex h-12 items-center gap-1" aria-hidden>
             {bars.map((b, i) => <span key={i} className={`w-1.5 rounded-full ${state === "recording" ? "bg-primary" : "bg-accent"}`} style={{ height: `${b * 100}%` }} />)}
           </div>

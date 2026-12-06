@@ -43,10 +43,9 @@ export interface FeatureDef {
 }
 
 export const FEATURES: FeatureDef[] = [
-  { key: "pitch_variability", label: "Pitch variation", unit: "Hz", source: "voice", healthyDirection: 1, weight: 0.2, typicalSpread: 4, explain: "How much your voice rises and falls while speaking. Flatter speech (monotone) is common in Parkinson's." },
-  { key: "loudness_db", label: "Voice loudness", unit: "dB", source: "voice", healthyDirection: 1, weight: 0.2, typicalSpread: 3, explain: "How strong your voice is. A softer voice (hypophonia) is a common Parkinson's symptom." },
-  { key: "speaking_pace", label: "Speaking pace", unit: "words/min", source: "voice", healthyDirection: 1, weight: 0.15, typicalSpread: 10, explain: "How many words you say in a minute." },
-  { key: "pause_pct", label: "Time pausing", unit: "%", source: "voice", healthyDirection: -1, weight: 0.15, typicalSpread: 4, explain: "The share of your recording spent in silence." },
+  { key: "pitch_variability", label: "Pitch variation", unit: "Hz", source: "voice", healthyDirection: 1, weight: 0.25, typicalSpread: 4, explain: "How much the pitch wobbles while holding a steady \"aah\". Unsteady or weak sustained vowels can reflect voice changes in Parkinson's." },
+  { key: "loudness_db", label: "Voice loudness", unit: "dB", source: "voice", healthyDirection: 1, weight: 0.25, typicalSpread: 3, explain: "How strong your voice is. A softer voice (hypophonia) is a common Parkinson's symptom." },
+  { key: "pause_pct", label: "Time pausing", unit: "%", source: "voice", healthyDirection: -1, weight: 0.15, typicalSpread: 4, explain: "The share of the \"aah\" recording with no voice (breaks or running out of breath)." },
   { key: "tap_count", label: "Alternating taps", unit: "taps", source: "tap", healthyDirection: 1, weight: 0.15, typicalSpread: 6, explain: "Taps completed in the 30-second alternating task; reflects finger speed." },
   { key: "rhythm_consistency", label: "Tap rhythm consistency", unit: "%", source: "tap", healthyDirection: 1, weight: 0.15, typicalSpread: 6, explain: "How evenly timed your taps are. Irregular rhythm can reflect motor changes." },
 ];

@@ -20,7 +20,7 @@ export const Route = createFileRoute("/_authenticated/chat")({
 });
 
 interface Msg { role: "user" | "assistant"; content: string }
-const SUGGESTIONS = ["How have I changed since my baseline?", "Explain speaking pace", "What should I track?", "Is my tapping different?"];
+const SUGGESTIONS = ["How have I changed?", "Explain loudness", "Is my tapping different?"];
 
 function Chat() {
   const [messages, setMessages] = useState<Msg[]>([]);
@@ -72,12 +72,11 @@ function Chat() {
       <div className="px-6 pt-8">
         <Link to="/home" aria-label="Close" className="flex h-11 w-11 items-center justify-center rounded-full border border-border"><X className="h-5 w-5 text-primary" aria-hidden /></Link>
         <h1 className="mt-6 text-3xl font-semibold tracking-tight">Health assistant</h1>
-        <p className="mt-2 text-base text-muted-foreground">Talk through symptoms and your collected data.</p>
-        <p className="mt-4 flex items-center gap-2 rounded-2xl bg-muted px-4 py-3 text-sm text-muted-foreground"><Info className="h-4 w-4 shrink-0" aria-hidden />AI support only. I can't diagnose or replace a clinician.</p>
+                <p className="mt-4 flex items-center gap-2 rounded-2xl bg-muted px-4 py-3 text-sm text-muted-foreground"><Info className="h-4 w-4 shrink-0" aria-hidden />AI support only. I can't diagnose or replace a clinician.</p>
       </div>
 
       <div className="flex flex-col gap-5 px-6 pb-44 pt-6" aria-live="polite">
-        {messages.length === 0 && <p className="text-center text-sm text-muted-foreground">Ask how your voice and tapping have changed since you started.</p>}
+        {messages.length === 0 && <p className="text-center text-sm text-muted-foreground">Ask about your changes.</p>}
         {messages.map((m, i) => (
           <div key={i} className={`flex flex-col ${m.role === "user" ? "items-end" : "items-start"}`}>
             <p className="mb-1 text-xs text-muted-foreground">{m.role === "user" ? "You" : "Assistant"}</p>
@@ -94,14 +93,13 @@ function Chat() {
       <div className="no-print fixed bottom-[84px] left-1/2 z-10 w-full max-w-[440px] -translate-x-1/2 border-t border-border bg-background px-6 pb-3 pt-3">
         {messages.length < 2 && (
           <div className="mb-3">
-            <p className="mb-2 text-sm text-muted-foreground">You could ask</p>
-            <div className="flex flex-wrap gap-2">
+                        <div className="flex flex-wrap gap-2">
               {SUGGESTIONS.map((s) => <button key={s} onClick={() => void send(s)} className="rounded-full border border-border px-3 py-1.5 text-sm text-primary">{s}</button>)}
             </div>
           </div>
         )}
         <form onSubmit={submit} className="flex items-center gap-2 rounded-2xl border border-input py-1.5 pl-4 pr-1.5">
-          <input value={input} onChange={(e) => setInput(e.target.value)} placeholder="Ask about the data…" aria-label="Message" className="flex-1 bg-transparent text-base outline-hidden" />
+          <input value={input} onChange={(e) => setInput(e.target.value)} placeholder="Ask…" aria-label="Message" className="flex-1 bg-transparent text-base outline-hidden" />
           <button disabled={busy || !input.trim()} aria-label="Send" className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary text-primary-foreground disabled:opacity-50"><ArrowUp className="h-5 w-5" aria-hidden /></button>
         </form>
       </div>

@@ -109,14 +109,14 @@ function Summary() {
       <div className="px-6 pt-8">
         <div className="flex h-11 w-11 items-center justify-center rounded-full border border-border"><UserRound className="h-5 w-5 text-primary" aria-hidden /></div>
         <h1 className="mt-6 text-3xl font-semibold leading-tight tracking-tight">Your voice and tap data</h1>
-        <p className="mt-1 text-base text-muted-foreground">Past 7 days · {first && short(first.date)} – {last && short(last.date)}, {last?.date.getFullYear()} · Voice + tapping</p>
-        <Link to="/report" className="mt-4 flex h-12 items-center justify-center gap-2 rounded-2xl bg-primary text-base font-semibold text-primary-foreground"><FileText className="h-5 w-5" aria-hidden />Doctor visit report</Link>
+        <p className="mt-1 text-base text-muted-foreground">{first && short(first.date)} – {last && short(last.date)}</p>
+        <Link to="/report" className="mt-4 flex h-12 items-center justify-center gap-2 rounded-2xl bg-primary text-base font-semibold text-primary-foreground"><FileText className="h-5 w-5" aria-hidden />Create doctor report</Link>
       </div>
 
       {!isLoading && voice.length + taps.length === 0 && (
         <div className="mx-6 mt-6 rounded-3xl bg-accent p-5">
           <p className="font-semibold">No check-ins yet</p>
-          <p className="mt-1 text-sm text-muted-foreground">Do your first daily check-in from Home. Want to explore first? Load illustrative sample data (you can't undo this from the app).</p>
+          <p className="mt-1 text-sm text-muted-foreground">Start a check-in from Home, or load sample data (can't be undone).</p>
           <button onClick={sample} disabled={loading} className="mt-3 rounded-xl border border-primary px-4 py-2 text-sm font-semibold text-primary disabled:opacity-60">{loading ? "Loading…" : "Load sample data"}</button>
         </div>
       )}
@@ -124,8 +124,7 @@ function Summary() {
       <div className="flex flex-col gap-8 px-6 pt-6">
         <section className="rounded-3xl border border-input p-5">
           <h2 className="text-xl font-semibold">Voice pitch</h2>
-          <p className="mt-1 text-base text-muted-foreground">How high or low your voice sounds.</p>
-          <div className="mt-4 flex items-start justify-between">
+                    <div className="mt-4 flex items-start justify-between">
             <div>
               <p className="text-4xl font-semibold">{latestPitch ?? "—"} <span className="text-lg font-normal">Hz</span></p>
               <p className="text-sm text-muted-foreground">Latest</p>
@@ -156,27 +155,24 @@ function Summary() {
           <h2 className="text-xl font-semibold">Tapping data</h2>
           <p className="text-sm text-muted-foreground">Latest{tLast ? `, ${lbl(tLast)}` : ""} · Compared with {lbl(tFirst) || "first in week"}</p>
           <div className="mt-4 flex flex-col gap-3">
-            <Compare title="Alternating taps" value={tLast?.tap_count ?? null} unit="taps" desc="Total taps completed in the 30-second alternating task." latest={tLast?.tap_count ?? null} first={tw.length > 1 ? tFirst?.tap_count ?? null : null} firstLabel={lbl(tFirst)} />
-            <Compare title="Tap rhythm consistency" value={tLast?.rhythm_consistency ?? null} unit="%" pct desc="How consistently you switched between left and right targets." latest={tLast?.rhythm_consistency ?? null} first={tw.length > 1 ? tFirst?.rhythm_consistency ?? null : null} firstLabel={lbl(tFirst)} />
+            <Compare title="Alternating taps" value={tLast?.tap_count ?? null} unit="taps" desc="Taps in 30 seconds." latest={tLast?.tap_count ?? null} first={tw.length > 1 ? tFirst?.tap_count ?? null : null} firstLabel={lbl(tFirst)} />
+            <Compare title="Tap rhythm consistency" value={tLast?.rhythm_consistency ?? null} unit="%" pct desc="How even your taps are." latest={tLast?.rhythm_consistency ?? null} first={tw.length > 1 ? tFirst?.rhythm_consistency ?? null : null} firstLabel={lbl(tFirst)} />
           </div>
-          <p className="mt-3 text-sm text-muted-foreground">Tapping results can vary with hand speed, finger control, and task consistency.</p>
-        </section>
+                  </section>
 
         <section>
-          <h2 className="text-xl font-semibold">Other voice measures</h2>
+          <h2 className="text-xl font-semibold">More voice</h2>
           <p className="text-sm text-muted-foreground">Latest{vLast ? `, ${lbl(vLast)}` : ""} · Compared with {lbl(vFirst) || "first in week"}</p>
           <div className="mt-4 flex flex-col gap-3">
-            <Compare title="Speaking pace" value={vLast?.speaking_pace ?? null} unit="words/min" desc="How many words you say in a minute." latest={vLast?.speaking_pace ?? null} first={vw.length > 1 ? vFirst?.speaking_pace ?? null : null} firstLabel={lbl(vFirst)} />
-            <Compare title="Time pausing" value={vLast?.pause_pct ?? null} unit="%" pct lowerBetter desc="The share of your recording spent in silence." latest={vLast?.pause_pct ?? null} first={vw.length > 1 ? vFirst?.pause_pct ?? null : null} firstLabel={lbl(vFirst)} />
-            <Compare title="Voice loudness" value={vLast?.loudness_db ?? null} unit="dB" desc="How strong your voice is (relative to your phone's microphone)." latest={vLast?.loudness_db ?? null} first={vw.length > 1 ? vFirst?.loudness_db ?? null : null} firstLabel={lbl(vFirst)} />
+            <Compare title="Time pausing" value={vLast?.pause_pct ?? null} unit="%" pct lowerBetter desc="Breaks in your “aah”." latest={vLast?.pause_pct ?? null} first={vw.length > 1 ? vFirst?.pause_pct ?? null : null} firstLabel={lbl(vFirst)} />
+            <Compare title="Voice loudness" value={vLast?.loudness_db ?? null} unit="dB" desc="Voice strength." latest={vLast?.loudness_db ?? null} first={vw.length > 1 ? vFirst?.loudness_db ?? null : null} firstLabel={lbl(vFirst)} />
           </div>
-          <p className="mt-3 text-sm text-muted-foreground">Voice measures can vary with your surroundings and how you speak each day.</p>
-        </section>
+                  </section>
 
         <section>
           <h2 className="text-xl font-semibold">Your recordings</h2>
           <div className="mt-4 rounded-3xl bg-accent p-5">
-            <div className="flex items-center justify-between"><p className="text-lg font-semibold">{recordedDays.length} of 7 days recorded</p><p className="text-sm text-muted-foreground">Past 7 days</p></div>
+            <div className="flex items-center justify-between"><p className="text-lg font-semibold">{recordedDays.length}/7 days</p></div>
             <div className="mt-4 flex justify-between">
               {days.map((d) => {
                 const done = vDay.has(d.key) || tDay.has(d.key);

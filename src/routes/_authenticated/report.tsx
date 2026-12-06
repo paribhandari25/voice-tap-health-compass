@@ -85,7 +85,7 @@ function Report() {
         <h2 className="mt-8 text-xl font-semibold">Notes for the visit</h2>
         <div className="mt-2 h-28 rounded-2xl border border-input" aria-label="Space for handwritten notes" />
 
-        <p className="mt-8 text-xs text-muted-foreground">Measurements come from at-home smartphone tasks (read-aloud voice sample and 30-second alternating finger tapping) and can vary with medication timing, fatigue and surroundings. This report supports, and does not replace, clinical assessment such as the MDS-UPDRS. It is not a diagnosis.</p>
+        <p className="mt-8 text-xs text-muted-foreground">Measurements come from at-home smartphone tasks (sustained “aah” voice sample up to 10 seconds and 30-second alternating finger tapping) and can vary with medication timing, fatigue and surroundings. This report supports, and does not replace, clinical assessment such as the MDS-UPDRS. It is not a diagnosis.</p>
       </div>
     </Screen>
   );

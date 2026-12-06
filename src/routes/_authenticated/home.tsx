@@ -60,25 +60,24 @@ function Home() {
           <div className="flex flex-col gap-4">
             <div className="flex items-center justify-between">
               <p className="text-xs font-semibold tracking-[1.1px] text-primary">DAILY CHECK-IN</p>
-              <p className="flex items-center gap-1 text-xs text-muted-foreground"><Clock3 className="h-3.5 w-3.5" aria-hidden />About 3 mins</p>
+              <p className="flex items-center gap-1 text-xs text-muted-foreground"><Clock3 className="h-3.5 w-3.5" aria-hidden />3 min</p>
             </div>
             <h2 className="text-[28px] font-semibold leading-tight tracking-[-0.7px]">Daily Check-In</h2>
           </div>
           <div className="flex flex-col gap-3">
-            <p className="text-sm font-semibold">Before you begin</p>
-            <p className="flex items-center gap-2.5 text-sm text-muted-foreground"><Volume1 className="h-5 w-5 text-primary" aria-hidden />Find a quiet, comfortable spot.</p>
-            <p className="flex items-center gap-2.5 text-sm text-muted-foreground"><Smartphone className="h-5 w-5 text-primary" aria-hidden />Hold your phone near you, as on a call.</p>
+            <p className="flex items-center gap-2.5 text-sm text-muted-foreground"><Volume1 className="h-5 w-5 text-primary" aria-hidden />Find a quiet spot.</p>
+            <p className="flex items-center gap-2.5 text-sm text-muted-foreground"><Smartphone className="h-5 w-5 text-primary" aria-hidden />Hold phone close.</p>
           </div>
           <div className="flex flex-col gap-4">
             <Link to="/voice" className="flex h-[52px] items-center justify-center gap-2.5 rounded-2xl bg-primary text-base font-semibold text-primary-foreground">
               {todayDone?.voice ? <Check className="h-[22px] w-[22px]" aria-hidden /> : <Mic className="h-[22px] w-[22px]" aria-hidden />}
-              {todayDone?.voice ? "Voice recorded · Record again" : "Start voice recording"}
+              {todayDone?.voice ? "Record voice again" : "Record voice"}
             </Link>
             <Link to="/tapping" className="flex h-[52px] items-center justify-center gap-2.5 rounded-2xl bg-primary text-base font-semibold text-primary-foreground">
               {todayDone?.tap ? <Check className="h-[22px] w-[22px]" aria-hidden /> : <Hand className="h-[22px] w-[22px]" aria-hidden />}
-              {todayDone?.tap ? "Tapping done · Try again" : "Start tapping task"}
+              {todayDone?.tap ? "Tap again" : "Start tapping"}
             </Link>
-            <p className="text-center text-xs text-muted-foreground">You can stop and try again at any time.</p>
+            
           </div>
         </section>
 
@@ -87,7 +86,7 @@ function Home() {
             <h2 className="text-xl font-semibold tracking-tight">Recent check-ins</h2>
             <Link to="/summary" className="flex h-11 items-center gap-1 text-sm font-semibold text-primary">View all<ChevronRight className="h-4 w-4" aria-hidden /></Link>
           </div>
-          {recent.length === 0 && <p className="py-4 text-sm text-muted-foreground">No check-ins yet. Your first one will appear here.</p>}
+          {recent.length === 0 && <p className="py-4 text-sm text-muted-foreground">No check-ins yet.</p>}
           <ul>
             {recent.map(([d, s]) => {
               const date = new Date(d + "T12:00:00");
@@ -106,7 +105,7 @@ function Home() {
           </ul>
         </section>
 
-        <p className="flex gap-2 pb-4 text-sm text-muted-foreground"><Info className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />Your tasks support your clinician's assessment of Parkinson's disease. They do not provide a diagnosis.</p>
+        <p className="flex gap-2 pb-4 text-sm text-muted-foreground"><Info className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />Supports your clinician's assessment. Not a diagnosis.</p>
       </div>
     </Screen>
   );

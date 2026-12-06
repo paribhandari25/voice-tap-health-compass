@@ -66,7 +66,7 @@ function TappingPage() {
   async function finish() {
     setRunning(false);
     const ts = times.current;
-    if (ts.length < 4) { toast.error("Not enough taps were recorded. Please try again."); reset(); return; }
+    if (ts.length < 4) { toast.error("Too few taps. Retry."); reset(); return; }
     setSaving(true);
     const iv = ts.slice(1).map((t, i) => t - (ts[i] ?? t));
     const m = iv.reduce((a, b) => a + b, 0) / iv.length;
@@ -79,7 +79,7 @@ function TappingPage() {
       rhythm_consistency: Math.max(0, Math.min(100, 100 - (sd / m) * 100)),
       accuracy_pct: (ts.length / Math.max(1, total.current)) * 100,
     });
-    if (error) { toast.error("Saving failed. Please try again."); setSaving(false); return; }
+    if (error) { toast.error("Save failed. Retry."); setSaving(false); return; }
     await recompute().catch(() => undefined);
     await qc.invalidateQueries({ queryKey: ["sessions"] });
     navigate({ to: "/done" });
@@ -96,7 +96,7 @@ function TappingPage() {
         >
           {side === "left" ? "Left" : "Right"}
         </button>
-        <p className={`text-base ${active ? "font-semibold text-primary" : "text-muted-foreground"}`}>{active ? "Tap next" : "Then back here"}</p>
+        <p className={`text-base ${active ? "font-semibold text-primary" : "text-muted-foreground"}`}>{active ? "Tap" : "Next"}</p>
       </div>
     );
   };
@@ -110,19 +110,15 @@ function TappingPage() {
         </div>
         <div className="mt-10 text-center">
           <h1 className="text-[28px] font-semibold tracking-tight">Tap back and forth</h1>
-          <p className="mt-2 text-base text-muted-foreground">With one finger, tap left, then right. Keep alternating until the timer ends.</p>
+          <p className="mt-2 text-base text-muted-foreground">One finger. Left, right, repeat.</p>
         </div>
         <div className="mt-8 text-center" aria-live="polite">
-          <p className="flex items-center justify-center gap-2 text-base font-semibold text-primary"><span className="h-2.5 w-2.5 rounded-full bg-primary" />{running ? "Tapping in progress" : saving ? "Saving…" : "Timer starts on your first tap"}</p>
-          <p className="mt-2 text-5xl font-semibold tabular-nums">00:{String(remaining).padStart(2, "0")} <span className="text-base font-normal text-muted-foreground">remaining</span></p>
+          <p className="flex items-center justify-center gap-2 text-base font-semibold text-primary"><span className="h-2.5 w-2.5 rounded-full bg-primary" />{running ? "Tapping" : saving ? "Saving…" : "Tap Left to start"}</p>
+          <p className="mt-2 text-5xl font-semibold tabular-nums">00:{String(remaining).padStart(2, "0")} <span className="text-base font-normal text-muted-foreground">left</span></p>
         </div>
         <div className="mt-4 h-1.5 rounded-full bg-accent"><div className="h-full rounded-full bg-primary" style={{ width: `${(elapsed / DURATION) * 100}%` }} /></div>
-        <div className="mt-3 flex justify-between text-sm text-muted-foreground"><span>{Math.floor(elapsed)} of {DURATION} seconds</span><span>{taps} taps</span></div>
+        <div className="mt-3 flex justify-between text-sm text-muted-foreground"><span>{Math.floor(elapsed)}/{DURATION}s</span><span>{taps} taps</span></div>
         <div className="mt-10 flex justify-between">{target("left")}{target("right")}</div>
-        <div className="mt-10 rounded-3xl bg-muted p-4">
-          <p className="text-sm font-semibold">One part of your daily check-in</p>
-          <p className="mt-1 text-sm text-muted-foreground">Your tapping rhythm is analyzed alongside your voice recording for today's check-in.</p>
-        </div>
         <div className="mt-auto flex flex-col gap-4 pt-8">
           <button onClick={() => void finish()} disabled={!running || saving} className="flex h-14 items-center justify-center gap-2 rounded-2xl bg-primary text-lg font-semibold text-primary-foreground disabled:opacity-50"><Square className="h-5 w-5 fill-current" aria-hidden />Stop tapping</button>
           <button onClick={reset} disabled={saving} className="flex h-14 items-center justify-center gap-2 rounded-2xl border border-input text-lg font-semibold text-primary"><RotateCcw className="h-5 w-5" aria-hidden />Retry</button>

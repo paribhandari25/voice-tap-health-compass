@@ -40,7 +40,7 @@ export async function loadSampleData() {
     const at = new Date(Date.now() - d * 86400000).toISOString();
     const drift = (20 - d) / 20;
     const n = () => (Math.random() - 0.5);
-    voice.push({ user_id: u.user.id, recorded_at: at, pitch_hz: 182 + n() * 6, pitch_variability: 22 - drift * 4 + n() * 2, speaking_pace: 126 - drift * 8 + n() * 6, pause_pct: 18 + drift * 5 + n() * 3, loudness_db: 64 - drift * 4 + n() * 2, duration_sec: 45 + n() * 10 });
+    voice.push({ user_id: u.user.id, recorded_at: at, pitch_hz: 182 + n() * 6, pitch_variability: 22 - drift * 4 + n() * 2, speaking_pace: null, duration_sec: 9 + n() * 2, pause_pct: 18 + drift * 5 + n() * 3, loudness_db: 64 - drift * 4 + n() * 2 });
     taps.push({ user_id: u.user.id, recorded_at: at, tap_count: Math.round(56 - drift * 6 + n() * 4), rhythm_consistency: 88 - drift * 6 + n() * 4, mean_interval_ms: 520 + drift * 40, accuracy_pct: 95 + n() * 4 });
   }
   const a = await supabase.from("voice_sessions").insert(voice);

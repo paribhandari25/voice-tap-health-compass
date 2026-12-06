@@ -60,7 +60,7 @@ function AuthPage() {
         <Link to="/" className="self-end text-lg text-primary">Cancel</Link>
         <h1 className="mt-12 text-3xl font-bold tracking-tight">{mode === "signup" ? "Create your account" : "Log in"}</h1>
         {sent ? (
-          <p className="mt-6 text-base text-muted-foreground">Check your email and tap the confirmation link to finish signing up.</p>
+          <p className="mt-6 text-base text-muted-foreground">Check your email to confirm.</p>
         ) : (
           <form onSubmit={submit} className="mt-8 flex flex-col gap-4">
             {mode === "signup" && (

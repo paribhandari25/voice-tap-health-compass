@@ -24,10 +24,10 @@ function Done() {
         <div className="flex flex-1 flex-col items-center justify-center text-center">
           <div className="flex h-[120px] w-[120px] items-center justify-center rounded-full bg-accent"><Check className="h-10 w-10 text-primary" strokeWidth={1.5} aria-hidden /></div>
           <h1 className="mt-10 text-3xl font-bold tracking-tight">All done.</h1>
-          <p className="mt-3 max-w-xs text-base text-muted-foreground">Your sample has been collected for today's check-in.</p>
+          <p className="mt-3 text-base text-muted-foreground">Sample saved.</p>
         </div>
         <Link to="/home" className="flex h-14 items-center justify-center rounded-2xl bg-primary text-lg font-semibold text-primary-foreground">Done</Link>
-        <Link to="/summary" className="mt-4 flex h-12 items-center justify-center text-base text-primary">View past check-ins</Link>
+        <Link to="/summary" className="mt-4 flex h-12 items-center justify-center text-base text-primary">View history</Link>
       </div>
     </Screen>
   );

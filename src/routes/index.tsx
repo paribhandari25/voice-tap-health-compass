@@ -25,7 +25,7 @@ function Welcome() {
             <Mic className="h-10 w-10 text-primary" strokeWidth={1.5} aria-hidden />
           </div>
           <h1 className="mt-10 text-3xl font-bold tracking-tight">Welcome!</h1>
-          <p className="mt-3 text-base text-muted-foreground">Log in or Sign up below:</p>
+          <p className="mt-3 text-base text-muted-foreground">Track your voice and taps.</p>
         </div>
         <Link to="/auth" search={{ mode: "login" }} className="flex h-14 items-center justify-center rounded-2xl bg-primary text-lg font-semibold text-primary-foreground">Log In</Link>
         <Link to="/auth" search={{ mode: "signup" }} className="mt-4 flex h-12 items-center justify-center text-base text-primary">Sign Up</Link>
