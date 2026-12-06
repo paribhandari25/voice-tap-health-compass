@@ -28,3 +28,9 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## VoiceCare rules
+- Progression score logic lives in src/lib/voicecare/metrics.ts (pure, tested in src/test/metrics.test.ts); why: shared by score writer, chat context and report.
+- progression_scores has RLS with no policies and no authenticated grant; only service-role server code writes it. Why: the score must never reach a client.
+- The chatbot is the server route src/routes/api/chat.ts; its context comes from context.server.ts and excludes the numeric score. Why: streamed text + hidden score.
+- Voice features are computed in the browser (voice-analyzer.ts); raw audio is not stored. Why: privacy and simplicity.
