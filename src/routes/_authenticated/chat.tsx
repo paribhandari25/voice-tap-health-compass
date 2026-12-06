@@ -1,8 +1,20 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import ReactMarkdown from "react-markdown";
-import { ArrowUp, Info, X } from "lucide-react";
+import { ArrowUp, Info, Trash2, X } from "lucide-react";
+import { toast } from "sonner";
 import { Screen } from "@/components/voicecare/AppShell";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
 import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/_authenticated/chat")({
@@ -26,7 +38,9 @@ function Chat() {
   const [messages, setMessages] = useState<Msg[]>([]);
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
+  const [endOpen, setEndOpen] = useState(false);
   const endRef = useRef<HTMLDivElement>(null);
+  const abortRef = useRef<AbortController | null>(null);
 
   useEffect(() => { endRef.current?.scrollIntoView({ behavior: "smooth" }); }, [messages]);
 
@@ -34,6 +48,8 @@ function Chat() {
     const q = text.trim();
     if (!q || busy) return;
     const history: Msg[] = [...messages, { role: "user", content: q }];
+    const ctrl = new AbortController();
+    abortRef.current = ctrl;
     setMessages([...history, { role: "assistant", content: "" }]);
     setInput("");
     setBusy(true);
@@ -43,10 +59,11 @@ function Chat() {
         method: "POST",
         headers: { "content-type": "application/json", authorization: `Bearer ${data.session?.access_token ?? ""}` },
         body: JSON.stringify({ messages: history }),
+        signal: ctrl.signal,
       });
       if (!res.ok || !res.body) {
         const msg = res.status === 429 ? "Too many questions right now — please wait a moment." : res.status === 402 ? "The assistant is out of credits. Please tell the app owner." : "Sorry, I couldn't answer just now. Please try again.";
-        setMessages([...history, { role: "assistant", content: msg }]);
+        if (!ctrl.signal.aborted) setMessages([...history, { role: "assistant", content: msg }]);
         return;
       }
       const reader = res.body.getReader();
@@ -56,23 +73,56 @@ function Chat() {
         const { done, value } = await reader.read();
         if (done) break;
         acc += dec.decode(value, { stream: true });
-        setMessages([...history, { role: "assistant", content: acc }]);
+        if (!ctrl.signal.aborted) setMessages([...history, { role: "assistant", content: acc }]);
       }
     } catch {
-      setMessages([...history, { role: "assistant", content: "Sorry, I couldn't connect. Please try again." }]);
+      if (!ctrl.signal.aborted) setMessages([...history, { role: "assistant", content: "Sorry, I couldn't connect. Please try again." }]);
     } finally {
-      setBusy(false);
+      if (abortRef.current === ctrl) {
+        abortRef.current = null;
+        setBusy(false);
+      }
     }
   }
 
   function submit(e: FormEvent) { e.preventDefault(); void send(input); }
 
+  function endChat() {
+    abortRef.current?.abort();
+    abortRef.current = null;
+    setMessages([]);
+    setInput("");
+    setBusy(false);
+    setEndOpen(false);
+    toast("Chat ended.");
+  }
+
   return (
     <Screen>
       <div className="px-6 pt-8">
-        <Link to="/home" aria-label="Close" className="flex h-11 w-11 items-center justify-center rounded-full border border-border"><X className="h-5 w-5 text-primary" aria-hidden /></Link>
+        <div className="flex items-start justify-between gap-3">
+          <Link to="/home" aria-label="Close" className="flex h-11 w-11 items-center justify-center rounded-full border border-border"><X className="h-5 w-5 text-primary" aria-hidden /></Link>
+          {messages.length > 0 && (
+            <AlertDialog open={endOpen} onOpenChange={setEndOpen}>
+              <AlertDialogTrigger className="flex h-11 items-center gap-2 rounded-full border border-border px-4 text-sm font-medium text-primary">
+                <Trash2 className="h-4 w-4" aria-hidden />
+                End chat
+              </AlertDialogTrigger>
+              <AlertDialogContent className="w-[calc(100%-3rem)] max-w-[340px] rounded-3xl">
+                <AlertDialogHeader>
+                  <AlertDialogTitle>End chat?</AlertDialogTitle>
+                  <AlertDialogDescription>Clears this conversation from your screen.</AlertDialogDescription>
+                </AlertDialogHeader>
+                <AlertDialogFooter className="flex-col-reverse sm:flex-row sm:justify-end sm:space-x-2">
+                  <AlertDialogCancel className="mt-0 w-full sm:mt-0 sm:w-auto">Keep chat</AlertDialogCancel>
+                  <AlertDialogAction onClick={endChat} className="w-full sm:w-auto">End chat</AlertDialogAction>
+                </AlertDialogFooter>
+              </AlertDialogContent>
+            </AlertDialog>
+          )}
+        </div>
         <h1 className="mt-6 text-3xl font-semibold tracking-tight">Health assistant</h1>
-                <p className="mt-4 flex items-center gap-2 rounded-2xl bg-muted px-4 py-3 text-sm text-muted-foreground"><Info className="h-4 w-4 shrink-0" aria-hidden />AI support only. I can't diagnose or replace a clinician.</p>
+        <p className="mt-4 flex items-center gap-2 rounded-2xl bg-muted px-4 py-3 text-sm text-muted-foreground"><Info className="h-4 w-4 shrink-0" aria-hidden />AI support only. I can't diagnose or replace a clinician.</p>
       </div>
 
       <div className="flex flex-col gap-5 px-6 pb-44 pt-6" aria-live="polite">
@@ -93,7 +143,7 @@ function Chat() {
       <div className="no-print fixed bottom-[84px] left-1/2 z-10 w-full max-w-[440px] -translate-x-1/2 border-t border-border bg-background px-6 pb-3 pt-3">
         {messages.length < 2 && (
           <div className="mb-3">
-                        <div className="flex flex-wrap gap-2">
+            <div className="flex flex-wrap gap-2">
               {SUGGESTIONS.map((s) => <button key={s} onClick={() => void send(s)} className="rounded-full border border-border px-3 py-1.5 text-sm text-primary">{s}</button>)}
             </div>
           </div>
