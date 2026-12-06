@@ -28,6 +28,21 @@ function AuthPage() {
   const [name, setName] = useState("");
   const [busy, setBusy] = useState(false);
   const [sent, setSent] = useState(false);
+  const [code, setCode] = useState("");
+
+  async function verify(e: FormEvent) {
+    e.preventDefault();
+    setBusy(true);
+    const { error } = await supabase.auth.verifyOtp({ email, token: code.trim(), type: "signup" });
+    setBusy(false);
+    if (error) { toast.error("Wrong or expired code. Retry."); return; }
+    navigate({ to: "/home" });
+  }
+
+  async function resend() {
+    const { error } = await supabase.auth.resend({ type: "signup", email });
+    if (error) toast.error(error.message); else toast.success("New code sent.");
+  }
 
   async function submit(e: FormEvent) {
     e.preventDefault();
@@ -60,7 +75,12 @@ function AuthPage() {
         <Link to="/" className="self-end text-lg text-primary">Cancel</Link>
         <h1 className="mt-12 text-3xl font-bold tracking-tight">{mode === "signup" ? "Create your account" : "Log in"}</h1>
         {sent ? (
-          <p className="mt-6 text-base text-muted-foreground">Check your email to confirm.</p>
+          <form onSubmit={verify} className="mt-6 flex flex-col gap-4">
+            <p className="text-base text-muted-foreground">Enter the 6-digit code sent to {email}.</p>
+            <label className="text-sm font-medium">Code<input className={field + " mt-1.5 text-center text-2xl tracking-[0.5em]"} inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))} required /></label>
+            <button disabled={busy || code.length !== 6} className="h-14 rounded-2xl bg-primary text-lg font-semibold text-primary-foreground disabled:opacity-60">{busy ? "Checking…" : "Verify"}</button>
+            <button type="button" onClick={resend} className="py-2 text-base text-primary">Resend code</button>
+          </form>
         ) : (
           <form onSubmit={submit} className="mt-8 flex flex-col gap-4">
             {mode === "signup" && (
