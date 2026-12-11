@@ -89,11 +89,38 @@ export type Database = {
         }
         Relationships: []
       }
+      voice_session_private: {
+        Row: {
+          estimated_subtotal: number | null
+          session_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          estimated_subtotal?: number | null
+          session_id: string
+        }
+        Update: {
+          estimated_subtotal?: number | null
+          session_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "voice_session_private_session_id_fkey"
+            columns: ["session_id"]
+            isOneToOne: true
+            referencedRelation: "voice_sessions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       voice_sessions: {
         Row: {
+          contributors: NonNullable<Json>
           duration_sec: number | null
           id: string
           loudness_db: number | null
+          measurements: NonNullable<Json>
+          modality: string
           pause_pct: number | null
           pitch_hz: number | null
           pitch_variability: number | null
@@ -103,9 +130,12 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          contributors?: NonNullable<Json>
           duration_sec?: number | null
           id?: string
           loudness_db?: number | null
+          measurements?: NonNullable<Json>
+          modality?: string
           pause_pct?: number | null
           pitch_hz?: number | null
           pitch_variability?: number | null
@@ -114,9 +144,12 @@ export type Database = {
           user_id: string
         }
         Update: {
+          contributors?: NonNullable<Json>
           duration_sec?: number | null
           id?: string
           loudness_db?: number | null
+          measurements?: NonNullable<Json>
+          modality?: string
           pause_pct?: number | null
           pitch_hz?: number | null
           pitch_variability?: number | null
