@@ -16,22 +16,46 @@ export const Route = createFileRoute("/api/chat")({
         try {
           const body = await request.json();
 
+          if (!Array.isArray(body?.messages)) {
+            return new Response("Invalid chat messages.", { status: 400 });
+          }
+
+          // Keep only messages accepted by the FastAPI backend.
+          const messages = body.messages
+            .filter(
+              (message: any) =>
+                message &&
+                ["user", "assistant"].includes(message.role) &&
+                typeof message.content === "string" &&
+                message.content.trim().length > 0
+            )
+            .slice(-40)
+            .map((message: any) => ({
+              role: message.role,
+              content: message.content.trim().slice(0, 4000),
+            }));
+
+          if (messages.length === 0) {
+            return new Response("No valid messages to send.", {
+              status: 400,
+            });
+          }
+
           const response = await fetch(RENDER_API, {
             method: "POST",
             headers: {
               "Content-Type": "application/json",
               Authorization: auth,
             },
-            body: JSON.stringify(body),
+            body: JSON.stringify({ messages }),
           });
 
           if (!response.ok) {
-            const error = await response.json().catch(() => null);
-
-            console.error("Render chat error:", response.status, error);
+            const errorText = await response.text();
+            console.error("Render chat error:", response.status, errorText);
 
             return new Response(
-              error?.detail || "The assistant is unavailable right now.",
+              "The assistant is temporarily unavailable. Please try again.",
               { status: response.status }
             );
           }
@@ -44,7 +68,6 @@ export const Route = createFileRoute("/api/chat")({
             });
           }
 
-          // Preserve the existing frontend's text-stream interface.
           return new Response(result.response, {
             status: 200,
             headers: {
