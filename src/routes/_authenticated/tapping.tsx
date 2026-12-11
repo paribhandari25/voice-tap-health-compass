@@ -115,7 +115,7 @@ function TappingPage() {
         </div>
         <div className="mt-10 text-center">
           <h1 className="text-[28px] font-semibold tracking-tight">Tap back and forth</h1>
-          <p className="mt-2 text-base text-muted-foreground">One finger. Left, right, repeat.</p>
+          <p className="mt-2 text-base text-muted-foreground">Use two fingers of the same hand. Left, right, repeat.</p>
         </div>
         <div className="mt-8 text-center" aria-live="polite">
           <p className="flex items-center justify-center gap-2 text-base font-semibold text-primary"><span className="h-2.5 w-2.5 rounded-full bg-primary" />{running ? "Tapping" : saving ? "Saving…" : review ? `Done: ${review.tap_count} taps · ${Math.round(review.accuracy_pct)}% accurate. Save or retry.` : "Tap Left to start"}</p>
