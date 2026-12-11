@@ -34,3 +34,4 @@ use the editor.
 - progression_scores has RLS with no policies and no authenticated grant; only service-role server code writes it. Why: the score must never reach a client.
 - The chatbot is the server route src/routes/api/chat.ts; its context comes from context.server.ts and excludes the numeric score. Why: streamed text + hidden score.
 - Voice features are computed in the browser (voice-analyzer.ts); raw audio is not stored. Why: privacy and simplicity.
+- Persist chat in owner-scoped chat_conversations; serialize snapshots with ChatHistory and delete only on confirmed End chat. Why: navigation must not erase chat or late streams restore ended conversations.

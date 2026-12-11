@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Save account-specific chat until End chat; navigation, reload, continued context and deletion verified with mocked services. Real-account testing unavailable for the user-managed Supabase connection.
+
 Data decision (user, 2026-12-10): start the new Supabase empty — no database export or restore.
 
 - [ ] User creates their own Supabase project and runs `voicecare-schema.sql` in its SQL editor
