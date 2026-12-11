@@ -11,9 +11,9 @@ import { supabase } from "@/integrations/supabase/client";
 export const Route = createFileRoute("/_authenticated/voice")({
   head: () => ({
     meta: [
-      { title: "Say aah — VoiceCare" },
+      { title: "Say aah — TapVoice" },
       { name: "description", content: "Record your daily voice sample." },
-      { property: "og:title", content: "Read aloud — VoiceCare" },
+      { property: "og:title", content: "Read aloud — TapVoice" },
       { property: "og:description", content: "Record your daily voice sample." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

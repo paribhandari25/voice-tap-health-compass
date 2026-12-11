@@ -5,9 +5,9 @@ import { Screen } from "@/components/voicecare/AppShell";
 export const Route = createFileRoute("/_authenticated/done")({
   head: () => ({
     meta: [
-      { title: "All done — VoiceCare" },
+      { title: "All done — TapVoice" },
       { name: "description", content: "Your check-in was saved." },
-      { property: "og:title", content: "All done — VoiceCare" },
+      { property: "og:title", content: "All done — TapVoice" },
       { property: "og:description", content: "Your check-in was saved." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

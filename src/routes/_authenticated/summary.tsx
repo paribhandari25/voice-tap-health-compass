@@ -13,9 +13,9 @@ import type { TapSession, VoiceSession } from "@/lib/voicecare/metrics";
 export const Route = createFileRoute("/_authenticated/summary")({
   head: () => ({
     meta: [
-      { title: "Your voice and tap data — VoiceCare" },
+      { title: "Your voice and tap data — TapVoice" },
       { name: "description", content: "Your last 7 days of voice and tapping measures." },
-      { property: "og:title", content: "Your voice and tap data — VoiceCare" },
+      { property: "og:title", content: "Your voice and tap data — TapVoice" },
       { property: "og:description", content: "Your last 7 days of voice and tapping measures." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

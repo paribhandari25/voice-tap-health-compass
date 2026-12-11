@@ -11,9 +11,9 @@ import { recomputeScore } from "@/lib/voicecare/score.functions";
 export const Route = createFileRoute("/_authenticated/tapping")({
   head: () => ({
     meta: [
-      { title: "Tapping task — VoiceCare" },
+      { title: "Tapping task — TapVoice" },
       { name: "description", content: "30-second alternating finger tapping task." },
-      { property: "og:title", content: "Tapping task — VoiceCare" },
+      { property: "og:title", content: "Tapping task — TapVoice" },
       { property: "og:description", content: "30-second alternating finger tapping task." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

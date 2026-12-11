@@ -9,10 +9,10 @@ export const Route = createFileRoute("/auth")({
     s["mode"] === "signup" ? { mode: "signup" } : s["mode"] === "login" ? { mode: "login" } : {},
   head: () => ({
     meta: [
-      { title: "Log in — VoiceCare" },
-      { name: "description", content: "Log in or create your VoiceCare account." },
-      { property: "og:title", content: "Log in — VoiceCare" },
-      { property: "og:description", content: "Log in or create your VoiceCare account." },
+      { title: "Log in — TapVoice" },
+      { name: "description", content: "Log in or create your TapVoice account." },
+      { property: "og:title", content: "Log in — TapVoice" },
+      { property: "og:description", content: "Log in or create your TapVoice account." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],

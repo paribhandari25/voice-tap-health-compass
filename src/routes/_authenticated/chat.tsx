@@ -20,9 +20,9 @@ import { supabase } from "@/integrations/supabase/client";
 export const Route = createFileRoute("/_authenticated/chat")({
   head: () => ({
     meta: [
-      { title: "Health assistant — VoiceCare" },
+      { title: "Health assistant — TapVoice" },
       { name: "description", content: "Talk through your symptoms and how your measures changed from baseline." },
-      { property: "og:title", content: "Health assistant — VoiceCare" },
+      { property: "og:title", content: "Health assistant — TapVoice" },
       { property: "og:description", content: "Talk through your symptoms and collected data." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

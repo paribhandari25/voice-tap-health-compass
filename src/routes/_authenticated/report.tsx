@@ -8,9 +8,9 @@ import { featureChanges, formatValue } from "@/lib/voicecare/metrics";
 export const Route = createFileRoute("/_authenticated/report")({
   head: () => ({
     meta: [
-      { title: "Doctor visit report — VoiceCare" },
+      { title: "Doctor visit report — TapVoice" },
       { name: "description", content: "A printable summary of your check-ins to share at your next appointment." },
-      { property: "og:title", content: "Doctor visit report — VoiceCare" },
+      { property: "og:title", content: "Doctor visit report — TapVoice" },
       { property: "og:description", content: "A printable summary of your check-ins." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -42,7 +42,7 @@ function Report() {
           <button onClick={() => window.print()} className="flex items-center gap-2 rounded-xl bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground"><Printer className="h-4 w-4" aria-hidden />Print / Save PDF</button>
         </div>
 
-        <p className="mt-8 text-xs font-semibold tracking-[1.1px] text-primary">VOICECARE · PATIENT SUMMARY</p>
+        <p className="mt-8 text-xs font-semibold tracking-[1.1px] text-primary">TapVoice · PATIENT SUMMARY</p>
         <h1 className="mt-2 text-3xl font-semibold tracking-tight">Doctor visit report</h1>
         <dl className="mt-4 grid grid-cols-2 gap-y-2 text-sm">
           <dt className="text-muted-foreground">Patient</dt><dd>{profile.data?.name} {profile.data?.email ? `(${profile.data.email})` : ""}</dd>
