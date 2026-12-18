@@ -1,14 +1,9 @@
 # TapVoice Health Assistant
 
-@asset:da_01m961pvqce5q9f400wbdhwmcy:"Page 1" i would like to have the interface for a mobile app that collects voice and tap data from patients with parkinson's disease over a period of tie and tracks their disease progression using a regression score, also have the chatbot that is able to connect to the database and talk about their changes from baseline as is in the exported file Our project aims to help Parkinson’s disease patients, and we want to provide them an accessible way to track the progression of their symptoms. Parkinson’s is a disease which has no cure, but is identified by motor and voice degradation over time. Some key symptoms include tremors, muscle stiffness, soft voice (hypophonia), or slurred speech. We want to help track the progression of Parkinson’s disease using multimodal data from a wearable device and a mobile app. It spans the modalities of memory, tapping, voice, and walking. Daily tracking of symptoms can reveal important insights on an individual’s progression of Parkinson’s disease.
-
-
 
 
 Research Goal: Can we track the progression of Parkinson’s disease using multimodal data (memory, tapping, voice, walking) collected from the patients asynchronously through a mobile app?
 
-ALSO HAVE A REPORT GENERATION SYSTEM THAT THEY CAN SHOW THE DOCTOR WHENEVER THEY VISIT (BASICALLY SUMMARY SYSTEM) 
-DO NOT SHOW PREDICTED PROGRESSION SCORE TO ANYONE
 
 This project was built with [Lovable](https://lovable.dev).
 
